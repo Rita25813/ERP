@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>服務型企業專案 ERP 系統</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --secondary: #475569;
+      --success: #15803d;
+      --warning: #b45309;
+      --danger: #b91c1c;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    .container { max-width: 1280px; margin: 0 auto; }
+    .login-box {
+      max-width: 480px;
+      margin: 48px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    select, input, button {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.btn-secondary { background: var(--secondary); }
+    button.btn-danger { background: var(--danger); }
+    button.btn-sm { padding: 4px 10px; font-size: 12px; }
+    button:hover { opacity: 0.92; }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .kpi-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-value { font-size: 22px; font-weight: 700; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .positive { color: var(--success); }
+    .negative { color: var(--danger); }
+    .progress-bar {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+    .progress-fill.over { background: var(--danger); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 16px;
+    }
+    h2 { font-size: 16px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; }
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #eff6ff;
+      color: var(--primary);
+    }
+    .badge.paid { background: #dcfce7; color: var(--success); }
+    .badge.warn { background: #fef3c7; color: var(--warning); }
+    .badge.void { background: #fee2e2; color: var(--danger); }
+    .hidden { display: none !important; }
+    .toast-box {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+    }
+    .toast.error { background: var(--danger); }
+    .toast.success { background: var(--success); }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+    .modal-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+      border: 1px solid var(--border);
+    }
+    .demo-banner {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toastBox" class="toast-box no-print"></div>
+
+  <div id="actionModal" class="modal-backdrop hidden no-print">
+    <div class="modal-card">
+      <h3 id="modalTitle" style="margin:0 0 12px; font-size:17px;">操作確認</h3>
+      <form id="modalForm" style="display:flex; flex-direction:column; gap:10px;">
+        <div id="modalFields" style="display:flex; flex-direction:column; gap:10px;"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+          <button type="button" class="btn-secondary" onclick="closeModal()">取消</button>
+          <button type="submit">確認送出</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="loginView" class="login-box">
+    <h1 style="margin:0 0 8px; font-size:20px;">服務型企業專案 ERP</h1>
+    <p style="margin:0 0 14px; color:var(--muted); font-size:13px;">支援本機／雲端 API 連線，以及 GitHub Pages 離線展示模式</p>
+
+    <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:14px; font-size:13px;">
+      <div style="font-weight:600; margin-bottom:6px;">連線模式設定</div>
+      <div style="display:flex; gap:12px; margin-bottom:8px;">
+        <label><input type="radio" name="runMode" value="api" onchange="toggleMode(this.value)" /> 連接後端 API</label>
+        <label><input type="radio" name="runMode" value="demo" onchange="toggleMode(this.value)" /> 離線展示模式（Demo）</label>
+      </div>
+      <div id="apiUrlRow">
+        <input type="text" id="apiBaseInput" placeholder="後端 API 網址，如 http://127.0.0.1:8000" style="width:100%; font-size:13px;" />
+      </div>
+    </div>
+
+    <form id="loginForm" style="display:flex; flex-direction:column; gap:10px;">
+      <input type="email" id="loginEmail" placeholder="帳號 Email" value="admin@example.com" required />
+      <input type="password" id="loginPassword" placeholder="密碼" value="1234" required />
+      <button type="submit">登入系統</button>
+    </form>
+
+    <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); font-size:12px; color:var(--muted);">
+      <div style="margin-bottom:6px;">快速切換測試角色（密碼皆為 1234）：</div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn-secondary btn-sm" onclick="quickFill('admin@example.com')">管理員 Admin</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="quickFill('finance@example.com')">財務人員 Finance</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="quickFill('pm@example.com')">專案經理 PM</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="quickFill('sales@example.com')">業務商務 Sales</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="quickFill('dev@example.com')">一般員工 Staff</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="quickFill('auditor@example.com')">稽核查帳 Auditor</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="appView" class="container hidden">
+    <div id="demoBanner" class="demo-banner hidden no-print">
+      <span>目前為<strong>離線展示模式（Demo）</strong>：所有新增與核銷操作皆可即時互動預覽（重新整理網頁可重置範例資料）。</span>
+      <button type="button" class="btn-secondary btn-sm" onclick="resetDemoData()">重置展示資料</button>
+    </div>
+
+    <div class="topbar">
+      <div>
+        <h1 style="margin:0 0 4px; font-size:22px;">專案接案與營運管理看板</h1>
+        <div id="projectMeta" style="color:var(--muted); font-size:14px;">載入中...</div>
+      </div>
+      <div class="toolbar-actions no-print">
+        <span id="userBadge" class="badge"></span>
+        <input id="projectInput" list="projectList" placeholder="輸入或選擇專案" style="width:220px;" />
+        <datalist id="projectList"></datalist>
+        <button type="button" id="btnCsv" class="btn-secondary" onclick="exportCsv()">匯出 CSV</button>
+        <button type="button" id="btnPrint" class="btn-secondary" onclick="window.print()">列印報表</button>
+        <button type="button" class="btn-danger" onclick="logout()">登出</button>
+      </div>
+    </div>
+
+    <div id="portfolioCard" class="card">
+      <h2>
+        <span>跨專案全案總覽（毛利與應收帳款健康度）</span>
+        <input type="text" id="portfolioSearch" placeholder="搜尋專案／客戶..." style="width:190px; font-weight:normal;" oninput="renderPortfolioTable()" />
+      </h2>
+      <table>
+        <thead>
+          <tr><th>專案編號</th><th>專案名稱</th><th>客戶</th><th>合約未稅</th><th>已發生成本</th><th>預算使用率</th><th>預估毛利</th><th>未收含稅餘額</th><th>狀態</th></tr>
+        </thead>
+        <tbody id="portfolioBody"></tbody>
+      </table>
+    </div>
+
+    <div id="financeSection">
+      <div class="grid-4" id="kpiCards"></div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span><strong>預算成本使用率</strong></span>
+          <span id="budgetText" style="font-size:14px;"></span>
+        </div>
+        <div class="progress-bar">
+          <div id="budgetBar" class="progress-fill" style="width:0%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div id="quoteCard" class="card no-print">
+        <h2>
+          <span>案源洽談與報價單管理</span>
+          <select id="quoteStatusFilter" style="font-weight:normal;" onchange="renderQuotationsTable()">
+            <option value="all">全部階段</option>
+            <option value="inquiry">初步洽談</option>
+            <option value="sent">已報價待回覆</option>
+            <option value="negotiating">議價中</option>
+            <option value="approved">已成交</option>
+            <option value="rejected">未成交</option>
+          </select>
+        </h2>
+        <form id="quoteForm" class="form-row">
+          <input type="text" id="quoteNo" placeholder="報價單號" style="width:110px;" required />
+          <input type="text" id="quoteClient" placeholder="客戶名稱" style="width:140px;" required />
+          <input type="text" id="quoteContact" placeholder="聯絡人" style="width:95px;" />
+          <input type="text" id="quoteTaxId" placeholder="統一編號" style="width:105px;" />
+          <select id="quoteInitStatus" style="width:125px;">
+            <option value="inquiry">初步洽談</option>
+            <option value="sent" selected>已報價待回覆</option>
+            <option value="negotiating">議價中</option>
+          </select>
+          <input type="text" id="quoteTitle" placeholder="報價／專案名稱" style="flex:1; min-width:140px;" required />
+          <input type="number" id="quoteSubtotal" step="0.01" min="1" placeholder="未稅金額" style="width:105px;" required />
+          <input type="number" id="quoteEstCost" step="0.01" min="0" placeholder="預估成本" style="width:95px;" value="0" />
+          <button type="submit">新增案源</button>
+        </form>
+        <table>
+          <thead>
+            <tr><th>單號</th><th>客戶 / 聯絡人</th><th>名稱</th><th>未稅 / 含稅</th><th>階段</th><th>操作</th></tr>
+          </thead>
+          <tbody id="quoteBody"></tbody>
+        </table>
+      </div>
+
+      <div id="coCard" class="card">
+        <h2>專案追加變更單（Change Orders）</h2>
+        <form id="coForm" class="form-row no-print">
+          <input type="text" id="coNo" placeholder="變更單號 (如 CO-02)" style="width:130px;" required />
+          <input type="text" id="coTitle" placeholder="追加／變更項目說明" style="flex:1; min-width:140px;" required />
+          <input type="number" id="coAmount" step="0.01" placeholder="合約金額增減(未稅)" style="width:145px;" required />
+          <input type="number" id="coCost" step="0.01" placeholder="預算成本增減" style="width:125px;" value="0" />
+          <input type="date" id="coDate" required />
+          <button type="submit">新增變更單</button>
+        </form>
+        <table>
+          <thead>
+            <tr><th>核准日期</th><th>單號</th><th>變更說明</th><th>合約金額調整</th><th>預算成本調整</th></tr>
+          </thead>
+          <tbody id="coBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div id="tsCard" class="card">
+        <h2>
+          <span>工時登記紀錄</span>
+          <input type="text" id="tsSearch" placeholder="篩選成員／備註..." style="width:160px; font-weight:normal;" oninput="renderTimesheetsTable()" />
+        </h2>
+        <form id="tsForm" class="form-row no-print">
+          <input type="text" id="tsUserName" list="userList" placeholder="成員姓名" style="width:130px;" />
+          <datalist id="userList"></datalist>
+          <input type="number" id="tsRate" step="1" min="0" placeholder="時薪(選填)" style="width:100px;" />
+          <input type="date" id="tsDate" required />
+          <input type="number" id="tsHours" step="0.5" min="0.5" placeholder="工時" style="width:75px;" required />
+          <input type="text" id="tsNote" placeholder="工作內容備註" style="flex:1; min-width:120px;" />
+          <button type="submit">新增工時</button>
+        </form>
+        <table>
+          <thead>
+            <tr><th>日期</th><th>成員</th><th>工時</th><th class="rate-col">時薪快照</th><th class="cost-col">人力成本</th><th>備註</th></tr>
+          </thead>
+          <tbody id="tsBody"></tbody>
+        </table>
+      </div>
+
+      <div id="costCard" class="card">
+        <h2>
+          <span>直接成本登記（外包／雲端／進項憑證）</span>
+          <input type="text" id="costSearch" placeholder="篩選類別／廠商..." style="width:160px; font-weight:normal;" oninput="renderCostsTable()" />
+        </h2>
+        <form id="costForm" class="form-row no-print">
+          <input type="text" id="costCategory" list="costCategoryList" placeholder="類別（可自訂）" style="width:120px;" required />
+          <datalist id="costCategoryList">
+            <option value="外包">外包</option>
+            <option value="雲端/軟體">雲端/軟體</option>
+            <option value="採購">採購</option>
+            <option value="差旅">差旅</option>
+          </datalist>
+          <input type="text" id="costTitle" placeholder="成本項目名稱" style="flex:1; min-width:120px;" required />
+          <input type="text" id="costVendor" placeholder="廠商名稱" style="width:105px;" />
+          <input type="text" id="costReceipt" placeholder="憑證/發票號" style="width:105px;" />
+          <input type="number" id="costAmount" step="0.01" min="1" placeholder="未稅金額" style="width:100px;" required />
+          <input type="date" id="costDate" required />
+          <button type="submit">新增成本</button>
+        </form>
+        <table>
+          <thead>
+            <tr><th>日期</th><th>類別</th><th>項目</th><th>廠商 / 憑證</th><th>未稅金額</th></tr>
+          </thead>
+          <tbody id="costBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="invoiceCard" class="card">
+      <h2>
+        <span>分期里程碑請款、營業稅與收款核銷</span>
+        <select id="invStatusFilter" style="font-weight:normal;" onchange="renderInvoicesTable()">
+          <option value="all">全部請款單</option>
+          <option value="unpaid">未收清／逾期</option>
+          <option value="paid">已收清</option>
+          <option value="cancelled">已作廢</option>
+        </select>
+      </h2>
+      <form id="invForm" class="form-row no-print">
+        <input type="text" id="invNo" placeholder="請款單號" style="width:115px;" required />
+        <input type="text" id="invGui" placeholder="發票字軌 (如 AB-12345678)" style="width:160px;" />
+        <input type="text" id="invLabel" placeholder="里程碑 (如 尾款 20%)" style="width:135px;" />
+        <input type="number" id="invAmount" step="0.01" min="1" placeholder="未稅金額" style="width:105px;" required />
+        <label style="font-size:13px;"><input type="checkbox" id="invTax" checked /> 加計 5% 稅</label>
+        <input type="date" id="invIssue" required />
+        <input type="date" id="invDue" required />
+        <button type="submit">開立請款</button>
+      </form>
+      <table>
+        <thead>
+          <tr><th>請款 / 發票號</th><th>里程碑</th><th>到期日</th><th>未稅 / 含稅</th><th>已收 / 未收</th><th>狀態</th><th class="no-print">操作</th></tr>
+        </thead>
+        <tbody id="invBody"></tbody>
+      </table>
+    </div>
+
+    <div id="auditCard" class="card no-print">
+      <h2>系統操作稽核紀錄（Audit Log）</h2>
+      <table>
+        <thead>
+          <tr><th>時間</th><th>操作人員</th><th>角色</th><th>動作</th><th>對象</th><th>明細</th></tr>
+        </thead>
+        <tbody id="auditBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const todayStr = new Date().toISOString().slice(0, 10);
+    ["tsDate", "costDate", "invIssue", "invDue", "coDate"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = todayStr;
+    });
+
+    const fmtMoney = (v) => Number(v || 0).toLocaleString("zh-Hant-TW", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtPct = (v) => (v === null || v === undefined ? "N/A" : `${(Number(v) * 100).toFixed(1)}%`);
+
+    const isGithubOrStatic = window.location.hostname.endsWith("github.io") || window.location.protocol === "file:";
+    let runMode = localStorage.getItem("erp_mode") || (isGithubOrStatic ? "demo" : "api");
+    let apiBaseUrl = localStorage.getItem("erp_api_base") || (isGithubOrStatic ? "http://127.0.0.1:8000" : "");
+    let authToken = localStorage.getItem("erp_token") || "";
+    let currentUser = null;
+    let currentProjectId = null;
+
+    let projectsCache = [];
+    let portfolioCache = [];
+    let quotationsCache = [];
+    let overviewCache = null;
+
+    const QUOTE_STATUS_LABELS = {
+      inquiry: "初步洽談",
+      draft: "報價草稿",
+      sent: "已報價待回覆",
+      negotiating: "議價中",
+      approved: "已成交",
+      rejected: "未成交",
+    };
+
+    function showToast(msg, type = "info") {
+      const box = document.getElementById("toastBox");
+      const div = document.createElement("div");
+      div.className = `toast ${type}`;
+      div.textContent = msg;
+      box.appendChild(div);
+      setTimeout(() => div.remove(), 3400);
+    }
+
+    function openModal(title, fieldsHtml, onSubmit) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalFields").innerHTML = fieldsHtml;
+      document.getElementById("actionModal").classList.remove("hidden");
+      document.getElementById("modalForm").onsubmit = async (e) => {
+        e.preventDefault();
+        await onSubmit(new FormData(e.target));
+        closeModal();
+      };
+    }
+
+    function closeModal() {
+      document.getElementById("actionModal").classList.add("hidden");
+    }
+
+    function toggleMode(mode) {
+      runMode = mode;
+      localStorage.setItem("erp_mode", mode);
+      document.getElementById("apiUrlRow").classList.toggle("hidden", mode === "demo");
+    }
+
+    document.querySelectorAll('input[name="runMode"]').forEach(r => {
+      r.checked = r.value === runMode;
+    });
+    document.getElementById("apiBaseInput").value = apiBaseUrl;
+    toggleMode(runMode);
+
+    function formatErrorDetail(detail) {
+      if (!detail) return "操作失敗";
+      if (typeof detail === "string") return detail;
+      if (Array.isArray(detail)) {
+        return detail.map(err => `${(err.loc || []).join(".")}: ${err.msg}`).join("；");
+      }
+      return JSON.stringify(detail);
+    }
+
+    /* ---------------- 離線展示資料庫（Demo Store） ---------------- */
+    function buildInitialDemoStore() {
+      return {
+        users: [
+          { id: 1, name: "王總監(管理員)", email: "admin@example.com", role: "admin", hourly_rate: 1200 },
+          { id: 2, name: "張會計(財務)", email: "finance@example.com", role: "finance", hourly_rate: 850 },
+          { id: 3, name: "林經理(PM)", email: "pm@example.com", role: "pm", hourly_rate: 900 },
+          { id: 4, name: "周業務(商務)", email: "sales@example.com", role: "sales", hourly_rate: 800 },
+          { id: 5, name: "陳工程師(Staff)", email: "dev@example.com", role: "staff", hourly_rate: 700 },
+          { id: 6, name: "許稽核(查帳)", email: "auditor@example.com", role: "auditor", hourly_rate: 1000 },
+        ],
+        quotations: [
+          {
+            id: 1, quote_number: "Q-2026-001", client_name: "星辰智慧物流股份有限公司", client_tax_id: "24567890",
+            contact_name: "王副理", title: "倉儲可視化與排程系統建置案", status: "approved",
+            subtotal: 300000, total_amount: 315000, estimated_cost: 180000, has_project: true, project_code: "PRJ-2026-01"
+          },
+          {
+            id: 2, quote_number: "Q-2026-002", client_name: "晨曦生技醫療顧問有限公司", client_tax_id: "53129876",
+            contact_name: "李主任", title: "臨床排班與數據儀表板整合案", status: "negotiating",
+            subtotal: 420000, total_amount: 441000, estimated_cost: 240000, has_project: false, project_code: null
+          }
+        ],
+        projects: [
+          {
+            id: 1, project_code: "PRJ-2026-01", name: "倉儲可視化與排程系統建置案",
+            client_name: "星辰智慧物流股份有限公司", client_tax_id: "24567890", status: "in_progress",
+            contract_amount: 350000, budget_cost: 200000
+          }
+        ],
+        change_orders: [
+          {
+            id: 1, project_id: 1, co_number: "CO-2026-01", title: "追加電子看板大螢幕推播模組",
+            amount_delta: 50000, cost_delta: 20000, approved_date: "2026-11-10"
+          }
+        ],
+        timesheets: [
+          { id: 1, project_id: 1, user_id: 3, user_name: "林經理(PM)", work_date: "2026-10-15", hours: 12, hourly_rate_snapshot: 900, note: "需求訪談與里程碑控管" },
+          { id: 2, project_id: 1, user_id: 5, user_name: "陳工程師(Staff)", work_date: "2026-11-05", hours: 60, hourly_rate_snapshot: 700, note: "排程演算法與 API 開發" }
+        ],
+        costs: [
+          { id: 1, project_id: 1, category: "雲端/軟體", title: "測試伺服器與地圖圖資 API", amount: 12000, incurred_date: "2026-10-10", vendor_name: "雲端服務商", receipt_no: "AB-11223344" }
+        ],
+        invoices: [
+          {
+            id: 1, project_id: 1, invoice_number: "INV-2026-001", gui_number: "CD-88776655",
+            milestone_label: "第一期簽約款（50%）", amount: 150000, tax_amount: 7500, total_with_tax: 157500,
+            paid_amount: 157500, issue_date: "2026-10-05", due_date: "2026-11-04", status: "paid", void_reason: ""
+          },
+          {
+            id: 2, project_id: 1, invoice_number: "INV-2026-002", gui_number: "CD-88776699",
+            milestone_label: "第二期測試驗收款（30%）", amount: 90000, tax_amount: 4500, total_with_tax: 94500,
+            paid_amount: 0, issue_date: "2026-11-01", due_date: "2026-11-25", status: "issued", void_reason: ""
+          }
+        ],
+        audit_logs: [
+          { created_at: "2026-12-06 00:00:00", user_name: "王總監(管理員)", user_role: "admin", action: "初始化展示環境", target: "Demo Mode", detail: "載入接案 ERP 範例資料" }
+        ]
+      };
+    }
+
+    let demoStore = JSON.parse(localStorage.getItem("erp_demo_store") || "null") || buildInitialDemoStore();
+    function saveDemoStore() {
+      localStorage.setItem("erp_demo_store", JSON.stringify(demoStore));
+    }
+    function resetDemoData() {
+      demoStore = buildInitialDemoStore();
+      saveDemoStore();
+      showToast("已重置離線展示資料", "success");
+      initWorkspace();
+    }
+
+    function calcDemoProfitability(projectId) {
+      const p = demoStore.projects.find(x => x.id === projectId);
+      const tsList = demoStore.timesheets.filter(x => x.project_id === projectId);
+      const costList = demoStore.costs.filter(x => x.project_id === projectId);
+      const invList = demoStore.invoices.filter(x => x.project_id === projectId && x.status !== "cancelled");
+
+      const total_hours = tsList.reduce((s, x) => s + Number(x.hours), 0);
+      const labor_cost = tsList.reduce((s, x) => s + Number(x.hours) * Number(x.hourly_rate_snapshot), 0);
+      const direct_cost = costList.reduce((s, x) => s + Number(x.amount), 0);
+      const total_cost = labor_cost + direct_cost;
+      const invoiced_amount = invList.reduce((s, x) => s + Number(x.amount), 0);
+      const collected_amount = invList.reduce((s, x) => s + Number(x.paid_amount), 0);
+
+      const contract_gross_profit = p.contract_amount - total_cost;
+      const invoiced_gross_profit = invoiced_amount - total_cost;
+      const collected_gross_profit = collected_amount - total_cost;
+
+      return {
+        contract_amount: p.contract_amount,
+        budget_cost: p.budget_cost,
+        total_hours,
+        labor_cost,
+        direct_cost,
+        total_cost,
+        invoiced_amount,
+        collected_amount,
+        contract_gross_profit,
+        contract_gross_margin: p.contract_amount > 0 ? contract_gross_profit / p.contract_amount : null,
+        invoiced_gross_profit,
+        invoiced_gross_margin: invoiced_amount > 0 ? invoiced_gross_profit / invoiced_amount : null,
+        collected_gross_profit,
+        collected_gross_margin: collected_amount > 0 ? collected_gross_profit / collected_amount : null,
+        budget_remaining: p.budget_cost - total_cost,
+        budget_utilization: p.budget_cost > 0 ? total_cost / p.budget_cost : null,
+        is_over_budget: total_cost > p.budget_cost,
+      };
+    }
+
+    async function apiFetch(path, options = {}) {
+      if (runMode === "demo") {
+        return handleDemoRequest(path, options);
+      }
+      const base = (document.getElementById("apiBaseInput")?.value || apiBaseUrl || "").replace(/\/$/, "");
+      const headers = { ...(options.headers || {}) };
+      if (authToken) headers["Authorization"] = `Bearer ${authToken}`;
+      const res = await fetch(`${base}${path}`, { ...options, headers });
+      if (res.status === 401) {
+        logout();
+        throw new Error("登入已過期");
+      }
+      return res;
+    }
+
+    function mockResponse(data, status = 200) {
+      return {
+        ok: status >= 200 && status < 300,
+        status,
+        json: async () => data,
+      };
+    }
+
+    function handleDemoRequest(path, options = {}) {
+      const method = (options.method || "GET").toUpperCase();
+      const body = options.body ? JSON.parse(options.body) : {};
+      const logDemo = (action, target, detail = "") => {
+        if (!currentUser) return;
+        demoStore.audit_logs.unshift({
+          created_at: new Date().toISOString().replace("T", " ").slice(0, 19),
+          user_name: currentUser.name,
+          user_role: currentUser.role,
+          action, target, detail
+        });
+      };
+
+      if (path === "/api/login" && method === "POST") {
+        const u = demoStore.users.find(x => x.email === body.email.trim());
+        if (!u || body.password !== "1234") return mockResponse({ detail: "帳號或密碼錯誤（測試密碼皆為 1234）" }, 401);
+        return mockResponse({ token: `demo-${u.id}`, user: u });
+      }
+      if (path === "/api/me") {
+        const uid = Number((authToken || "").replace("demo-", ""));
+        const u = demoStore.users.find(x => x.id === uid);
+        if (!u) return mockResponse({ detail: "未登入" }, 401);
+        return mockResponse(u);
+      }
+      if (path === "/api/audit-logs") return mockResponse(demoStore.audit_logs);
+      if (path === "/api/quotations" && method === "GET") return mockResponse(demoStore.quotations);
+      if (path === "/api/quotations" && method === "POST") {
+        const sub = Number(body.subtotal);
+        const q = {
+          id: Date.now(),
+          quote_number: body.quote_number,
+          client_name: body.client_name,
+          client_tax_id: body.client_tax_id || "-",
+          contact_name: body.contact_name || "-",
+          title: body.title,
+          status: body.status || "sent",
+          subtotal: sub,
+          total_amount: Math.round(sub * 1.05 * 100) / 100,
+          estimated_cost: Number(body.estimated_cost || 0),
+          has_project: false,
+          project_code: null
+        };
+        demoStore.quotations.unshift(q);
+        logDemo("建立案源／報價單", q.quote_number, `客戶：${q.client_name}`);
+        saveDemoStore();
+        return mockResponse({ id: q.id }, 201);
+      }
+      if (path.startsWith("/api/quotations/") && path.endsWith("/status") && method === "PATCH") {
+        const qid = Number(path.split("/")[3]);
+        const q = demoStore.quotations.find(x => x.id === qid);
+        if (q) {
+          q.status = body.status;
+          logDemo("更新案源階段", q.quote_number, body.status);
+          saveDemoStore();
+        }
+        return mockResponse({ status: body.status });
+      }
+      if (path === "/api/quotations/convert-to-project" && method === "POST") {
+        const q = demoStore.quotations.find(x => x.id === Number(body.quotation_id));
+        const p = {
+          id: Date.now(),
+          project_code: body.project_code,
+          name: body.project_name,
+          client_name: q.client_name,
+          client_tax_id: q.client_tax_id,
+          status: "in_progress",
+          contract_amount: q.subtotal,
+          budget_cost: q.estimated_cost
+        };
+        q.status = "approved";
+        q.has_project = true;
+        q.project_code = p.project_code;
+        demoStore.projects.unshift(p);
+        logDemo("報價轉專案", p.project_code, `來源：${q.quote_number}`);
+        saveDemoStore();
+        return mockResponse({ id: p.id }, 201);
+      }
+      if (path === "/api/projects") return mockResponse(demoStore.projects);
+      if (path === "/api/portfolio/summary") {
+        const list = demoStore.projects.map(p => {
+          const prof = calcDemoProfitability(p.id);
+          const unpaid = demoStore.invoices
+            .filter(i => i.project_id === p.id && i.status !== "cancelled")
+            .reduce((s, i) => s + Math.max(i.total_with_tax - i.paid_amount, 0), 0);
+          return {
+            ...p,
+            total_cost: prof.total_cost,
+            budget_utilization: prof.budget_utilization,
+            is_over_budget: prof.is_over_budget,
+            contract_gross_profit: prof.contract_gross_profit,
+            contract_gross_margin: prof.contract_gross_margin,
+            unpaid_receivable: unpaid,
+            overdue_count: demoStore.invoices.filter(i => i.project_id === p.id && i.status !== "paid" && i.status !== "cancelled" && i.due_date < todayStr).length
+          };
+        });
+        return mockResponse(list);
+      }
+      if (path.includes("/change-orders") && method === "POST") {
+        const pid = Number(path.split("/")[3]);
+        const p = demoStore.projects.find(x => x.id === pid);
+        const amtD = Number(body.amount_delta);
+        const costD = Number(body.cost_delta || 0);
+        demoStore.change_orders.unshift({
+          id: Date.now(), project_id: pid, co_number: body.co_number, title: body.title,
+          amount_delta: amtD, cost_delta: costD, approved_date: body.approved_date
+        });
+        p.contract_amount += amtD;
+        p.budget_cost += costD;
+        logDemo("專案追加變更單", `${p.project_code} / ${body.co_number}`, `${body.title}`);
+        saveDemoStore();
+        return mockResponse({ id: Date.now() }, 201);
+      }
+      if (path.includes("/overview")) {
+        const pid = Number(path.split("/")[3]);
+        const p = demoStore.projects.find(x => x.id === pid);
+        const role = currentUser.role;
+        const can_view_rates = ["admin", "finance", "auditor"].includes(role);
+        if (role === "sales") return mockResponse({ role, project: p, timesheets: [] });
+        const ts = demoStore.timesheets
+          .filter(x => x.project_id === pid && (role !== "staff" || x.user_id === currentUser.id))
+          .map(x => ({
+            ...x,
+            hourly_rate_snapshot: can_view_rates ? x.hourly_rate_snapshot : null,
+            line_cost: role !== "staff" ? x.hours * x.hourly_rate_snapshot : null
+          }));
+        if (role === "staff") return mockResponse({ role, project: p, timesheets: ts });
+        const invs = demoStore.invoices.filter(x => x.project_id === pid).map(inv => {
+          const unpaid = Math.max(inv.total_with_tax - inv.paid_amount, 0);
+          return {
+            ...inv,
+            unpaid_amount: unpaid,
+            is_overdue: inv.status !== "paid" && inv.status !== "cancelled" && unpaid > 0 && inv.due_date < todayStr
+          };
+        });
+        return mockResponse({
+          role,
+          can_view_rates,
+          project: p,
+          profitability: calcDemoProfitability(pid),
+          change_orders: demoStore.change_orders.filter(x => x.project_id === pid),
+          users: demoStore.users,
+          timesheets: ts,
+          costs: demoStore.costs.filter(x => x.project_id === pid),
+          invoices: invs
+        });
+      }
+      if (path.includes("/timesheets") && method === "POST") {
+        const pid = Number(path.split("/")[3]);
+        const targetName = currentUser.role === "staff" ? currentUser.name : (body.user_name || currentUser.name);
+        const foundU = demoStore.users.find(u => u.name === targetName);
+        const rate = currentUser.role === "staff" ? currentUser.hourly_rate : (body.hourly_rate ?? (foundU ? foundU.hourly_rate : 700));
+        demoStore.timesheets.unshift({
+          id: Date.now(), project_id: pid, user_id: foundU ? foundU.id : 99,
+          user_name: targetName, work_date: body.work_date, hours: Number(body.hours),
+          hourly_rate_snapshot: Number(rate), note: body.note || ""
+        });
+        logDemo("登記工時", `Project#${pid}`, `${targetName} ${body.hours}hr`);
+        saveDemoStore();
+        return mockResponse({ id: Date.now() }, 201);
+      }
+      if (path.includes("/costs") && method === "POST") {
+        const pid = Number(path.split("/")[3]);
+        demoStore.costs.unshift({
+          id: Date.now(), project_id: pid, category: body.category, title: body.title,
+          amount: Number(body.amount), incurred_date: body.incurred_date,
+          vendor_name: body.vendor_name || "-", receipt_no: body.receipt_no || "-"
+        });
+        logDemo("新增專案成本", `Project#${pid}`, `${body.title} $${body.amount}`);
+        saveDemoStore();
+        return mockResponse({ id: Date.now() }, 201);
+      }
+      if (path.includes("/invoices") && method === "POST") {
+        const pid = Number(path.split("/")[3]);
+        const amt = Number(body.amount);
+        const tax = body.include_tax ? Math.round(amt * 0.05 * 100) / 100 : 0;
+        demoStore.invoices.unshift({
+          id: Date.now(), project_id: pid, invoice_number: body.invoice_number,
+          gui_number: body.gui_number || "-", milestone_label: body.milestone_label || "-",
+          amount: amt, tax_amount: tax, total_with_tax: amt + tax, paid_amount: 0,
+          issue_date: body.issue_date, due_date: body.due_date, status: "issued", void_reason: ""
+        });
+        logDemo("開立請款單", body.invoice_number, `$${amt + tax}`);
+        saveDemoStore();
+        return mockResponse({ id: Date.now() }, 201);
+      }
+      if (path.includes("/payments") && method === "POST") {
+        const iid = Number(path.split("/")[3]);
+        const inv = demoStore.invoices.find(x => x.id === iid);
+        inv.paid_amount += Number(body.amount);
+        inv.status = inv.paid_amount >= inv.total_with_tax ? "paid" : "partially_paid";
+        logDemo("收款入帳", inv.invoice_number, `$${body.amount}`);
+        saveDemoStore();
+        return mockResponse({ invoice_status: inv.status });
+      }
+      if (path.includes("/void") && method === "POST") {
+        const iid = Number(path.split("/")[3]);
+        const inv = demoStore.invoices.find(x => x.id === iid);
+        inv.status = "cancelled";
+        inv.void_reason = body.reason;
+        logDemo("作廢請款單", inv.invoice_number, body.reason);
+        saveDemoStore();
+        return mockResponse({ status: "cancelled" });
+      }
+      return mockResponse({ detail: "不支援的操作" }, 400);
+    }
+
+    function quickFill(email) {
+      document.getElementById("loginEmail").value = email;
+      document.getElementById("loginPassword").value = "1234";
+    }
+
+    function logout() {
+      authToken = "";
+      currentUser = null;
+      localStorage.removeItem("erp_token");
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    }
+
+    document.getElementById("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      apiBaseUrl = document.getElementById("apiBaseInput").value.trim().replace(/\/$/, "");
+      localStorage.setItem("erp_api_base", apiBaseUrl);
+
+      try {
+        const res = await apiFetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: document.getElementById("loginEmail").value,
+            password: document.getElementById("loginPassword").value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(formatErrorDetail(data.detail), "error");
+          return;
+        }
+        authToken = data.token;
+        localStorage.setItem("erp_token", authToken);
+        currentUser = data.user;
+        await initWorkspace();
+      } catch (err) {
+        showToast("無法連線至後端伺服器，請確認 API 位址或改選「離線展示模式」", "error");
+      }
+    };
+
+    async function initWorkspace() {
+      const res = await apiFetch("/api/me");
+      if (!res.ok) return;
+      currentUser = await res.json();
+
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("demoBanner").classList.toggle("hidden", runMode !== "demo");
+      document.getElementById("userBadge").textContent = `${currentUser.name} (${currentUser.role})`;
+
+      const role = currentUser.role;
+      const isStaff = role === "staff";
+      const isSales = role === "sales";
+      const isAuditor = role === "auditor";
+      const isFinanceOrAdmin = role === "admin" || role === "finance";
+
+      document.getElementById("portfolioCard").classList.toggle("hidden", isStaff || isSales);
+      document.getElementById("financeSection").classList.toggle("hidden", isStaff || isSales);
+      document.getElementById("quoteCard").classList.toggle("hidden", isStaff);
+      document.getElementById("coCard").classList.toggle("hidden", isStaff || isSales);
+      document.getElementById("tsCard").classList.toggle("hidden", isSales);
+      document.getElementById("costCard").classList.toggle("hidden", isStaff || isSales);
+      document.getElementById("invoiceCard").classList.toggle("hidden", isStaff || isSales);
+      document.getElementById("btnCsv").classList.toggle("hidden", isStaff || isSales || runMode === "demo");
+      document.getElementById("auditCard").classList.toggle("hidden", !(isFinanceOrAdmin || isAuditor));
+
+      ["quoteForm", "coForm", "tsForm", "costForm", "invForm"].forEach(fid => {
+        document.getElementById(fid).classList.toggle("hidden", isAuditor);
+      });
+
+      document.getElementById("tsUserName").classList.toggle("hidden", isStaff);
+      document.getElementById("tsRate").classList.toggle("hidden", !isFinanceOrAdmin);
+
+      if (!isStaff && !isSales) await loadPortfolio();
+      if (!isStaff) await loadQuotations();
+      if (isFinanceOrAdmin || isAuditor) await loadAuditLogs();
+      await loadProjects();
+    }
+
+    function exportCsv() {
+      if (!currentProjectId || !authToken || runMode === "demo") return;
+      const base = (apiBaseUrl || "").replace(/\/$/, "");
+      window.location.href = `${base}/api/projects/${currentProjectId}/report.csv?token=${encodeURIComponent(authToken)}`;
+    }
+
+    async function loadPortfolio() {
+      const res = await apiFetch("/api/portfolio/summary");
+      if (!res.ok) return;
+      portfolioCache = await res.json();
+      renderPortfolioTable();
+    }
+
+    function renderPortfolioTable() {
+      const kw = (document.getElementById("portfolioSearch").value || "").trim().toLowerCase();
+      const filtered = portfolioCache.filter(p =>
+        !kw || p.project_code.toLowerCase().includes(kw) || p.name.toLowerCase().includes(kw) || p.client_name.toLowerCase().includes(kw)
+      );
+      document.getElementById("portfolioBody").innerHTML = filtered.map(p => `
+        <tr style="cursor:pointer;" onclick="selectProject(${p.id})">
+          <td><strong>${p.project_code}</strong></td>
+          <td>${p.name}</td>
+          <td>${p.client_name}</td>
+          <td>$${fmtMoney(p.contract_amount)}</td>
+          <td>$${fmtMoney(p.total_cost)}</td>
+          <td><span class="badge ${p.is_over_budget ? "void" : ""}">${fmtPct(p.budget_utilization)}</span></td>
+          <td class="${Number(p.contract_gross_profit) >= 0 ? "positive" : "negative"}">$${fmtMoney(p.contract_gross_profit)}</td>
+          <td>
+            $${fmtMoney(p.unpaid_receivable)}
+            ${p.overdue_count > 0 ? `<span class="badge void" style="margin-left:4px;">逾期 ${p.overdue_count} 筆</span>` : ""}
+          </td>
+          <td><span class="badge">${p.status}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    async function selectProject(projectId) {
+      currentProjectId = projectId;
+      const target = projectsCache.find(p => p.id === projectId);
+      if (target) {
+        document.getElementById("projectInput").value = `${target.project_code} - ${target.name}`;
+      }
+      await loadOverview(projectId);
+    }
+
+    async function loadAuditLogs() {
+      const res = await apiFetch("/api/audit-logs");
+      if (!res.ok) return;
+      const logs = await res.json();
+      document.getElementById("auditBody").innerHTML = logs.map(l => `
+        <tr>
+          <td>${l.created_at}</td>
+          <td>${l.user_name}</td>
+          <td><span class="badge">${l.user_role}</span></td>
+          <td>${l.action}</td>
+          <td>${l.target}</td>
+          <td>${l.detail}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadQuotations() {
+      const res = await apiFetch("/api/quotations");
+      if (!res.ok) return;
+      quotationsCache = await res.json();
+      renderQuotationsTable();
+    }
+
+    function renderQuotationsTable() {
+      const statusFilter = document.getElementById("quoteStatusFilter").value;
+      const isAuditor = currentUser && currentUser.role === "auditor";
+      const list = quotationsCache.filter(q => statusFilter === "all" || q.status === statusFilter);
+      document.getElementById("quoteBody").innerHTML = list.map(q => `
+        <tr>
+          <td>${q.quote_number}</td>
+          <td>${q.client_name}<br><small style="color:var(--muted);">聯絡人：${q.contact_name || "-"} / 統編：${q.client_tax_id || "-"}</small></td>
+          <td>${q.title}</td>
+          <td>$${fmtMoney(q.subtotal)}<br><small style="color:var(--muted);">含稅 $${fmtMoney(q.total_amount)}</small></td>
+          <td>
+            ${q.has_project || isAuditor
+              ? `<span class="badge ${q.status === "approved" ? "paid" : ""}">${QUOTE_STATUS_LABELS[q.status] || q.status}</span>`
+              : `<select style="padding:4px 6px; font-size:12px;" onchange="changeQuoteStatus(${q.id}, this.value)">
+                  ${Object.entries(QUOTE_STATUS_LABELS).map(([k, v]) => `<option value="${k}" ${q.status === k ? "selected" : ""}>${v}</option>`).join("")}
+                </select>`}
+          </td>
+          <td>
+            ${q.has_project
+              ? `<span class="badge paid">已轉 ${q.project_code}</span>`
+              : isAuditor || q.status === "rejected"
+                ? `-`
+                : `<button type="button" class="btn-sm" onclick="openConvertModal(${q.id}, '${q.title.replace(/'/g, "\\'")}')">轉專案</button>`}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function changeQuoteStatus(quoteId, newStatus) {
+      const res = await apiFetch(`/api/quotations/${quoteId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      if (!res.ok) return;
+      showToast("已更新案源階段", "success");
+      await loadQuotations();
+      await loadAuditLogs();
+    }
+
+    function openConvertModal(quoteId, defaultTitle) {
+      openModal(
+        "報價單轉正式專案",
+        `
+          <input type="text" name="project_code" placeholder="新專案編號（例如 PRJ-2026-02）" required />
+          <input type="text" name="project_name" value="${defaultTitle}" placeholder="專案名稱" required />
+        `,
+        async (fd) => {
+          const res = await apiFetch("/api/quotations/convert-to-project", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              quotation_id: quoteId,
+              project_code: fd.get("project_code"),
+              project_name: fd.get("project_name"),
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(formatErrorDetail(data.detail), "error");
+            return;
+          }
+          showToast("已成功建立專案", "success");
+          currentProjectId = data.id;
+          await loadQuotations();
+          await loadPortfolio();
+          await loadProjects();
+          await loadAuditLogs();
+        }
+      );
+    }
+
+    function matchProjectByText(text) {
+      const q = (text || "").trim().toLowerCase();
+      if (!q) return null;
+      return (
+        projectsCache.find(p => p.project_code.toLowerCase() === q) ||
+        projectsCache.find(p => `${p.project_code} - ${p.name}`.toLowerCase() === q) ||
+        projectsCache.find(p => p.project_code.toLowerCase().includes(q) || p.name.toLowerCase().includes(q)) ||
+        null
+      );
+    }
+
+    async function loadProjects() {
+      const res = await apiFetch("/api/projects");
+      if (!res.ok) return;
+      projectsCache = await res.json();
+      const dl = document.getElementById("projectList");
+      dl.innerHTML = projectsCache.map(p => `<option value="${p.project_code} - ${p.name}"></option>`).join("");
+
+      const input = document.getElementById("projectInput");
+      if (projectsCache.length > 0) {
+        const target = projectsCache.find(p => p.id === currentProjectId) || projectsCache[0];
+        currentProjectId = target.id;
+        input.value = `${target.project_code} - ${target.name}`;
+        await loadOverview(currentProjectId);
+      }
+
+      input.onchange = () => {
+        const found = matchProjectByText(input.value);
+        if (found) {
+          currentProjectId = found.id;
+          loadOverview(currentProjectId);
+        }
+      };
+    }
+
+    async function loadOverview(projectId) {
+      const res = await apiFetch(`/api/projects/${projectId}/overview`);
+      if (!res.ok) return;
+      overviewCache = await res.json();
+      const data = overviewCache;
+      const p = data.project;
+
+      if (data.role === "sales") {
+        document.getElementById("projectMeta").textContent =
+          `客戶：${p.client_name}（統編：${p.client_tax_id}）｜ 狀態：${p.status} ｜ 合約未稅：$${fmtMoney(p.contract_amount)} ｜ 預估成本：$${fmtMoney(p.budget_cost)}`;
+        return;
+      }
+
+      document.getElementById("projectMeta").textContent =
+        `目前檢視：${p.project_code} ${p.name} ｜ 客戶：${p.client_name} ｜ 狀態：${p.status}`;
+
+      const isStaff = data.role === "staff";
+      document.querySelectorAll(".rate-col").forEach(el => el.classList.toggle("hidden", !data.can_view_rates));
+      document.querySelectorAll(".cost-col").forEach(el => el.classList.toggle("hidden", isStaff));
+
+      renderTimesheetsTable();
+      if (isStaff) return;
+
+      const prof = data.profitability;
+      const profitClass = (val) => (Number(val) >= 0 ? "positive" : "negative");
+
+      document.getElementById("kpiCards").innerHTML = `
+        <div class="card">
+          <div class="kpi-label">含變更單合約未稅 / 總成本</div>
+          <div class="kpi-value">$${fmtMoney(prof.contract_amount)}</div>
+          <div class="kpi-sub">已發生成本：$${fmtMoney(prof.total_cost)}（工時 ${prof.total_hours} hr）</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">合約預估毛利（全案視角）</div>
+          <div class="kpi-value ${profitClass(prof.contract_gross_profit)}">$${fmtMoney(prof.contract_gross_profit)}</div>
+          <div class="kpi-sub">毛利率：${fmtPct(prof.contract_gross_margin)}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">已請款毛利（未稅開立視角）</div>
+          <div class="kpi-value ${profitClass(prof.invoiced_gross_profit)}">$${fmtMoney(prof.invoiced_gross_profit)}</div>
+          <div class="kpi-sub">已開立未稅：$${fmtMoney(prof.invoiced_amount)}（毛利率 ${fmtPct(prof.invoiced_gross_margin)}）</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">已收款毛利（現金視角）</div>
+          <div class="kpi-value ${profitClass(prof.collected_gross_profit)}">$${fmtMoney(prof.collected_gross_profit)}</div>
+          <div class="kpi-sub">已實收：$${fmtMoney(prof.collected_amount)}（毛利率 ${fmtPct(prof.collected_gross_margin)}）</div>
+        </div>
+      `;
+
+      const utilPct = prof.budget_utilization ? Math.min(Number(prof.budget_utilization) * 100, 150) : 0;
+      const bar = document.getElementById("budgetBar");
+      bar.style.width = `${Math.min(utilPct, 100)}%`;
+      bar.className = prof.is_over_budget ? "progress-fill over" : "progress-fill";
+      document.getElementById("budgetText").textContent =
+        `已用 $${fmtMoney(prof.total_cost)} / 含變更預算 $${fmtMoney(prof.budget_cost)}（${fmtPct(prof.budget_utilization)}，剩餘 $${fmtMoney(prof.budget_remaining)}）`;
+
+      document.getElementById("coBody").innerHTML = (data.change_orders || []).map(co => `
+        <tr>
+          <td>${co.approved_date}</td>
+          <td><strong>${co.co_number}</strong></td>
+          <td>${co.title}</td>
+          <td class="${Number(co.amount_delta) >= 0 ? "positive" : "negative"}">${Number(co.amount_delta) >= 0 ? "+" : ""}$${fmtMoney(co.amount_delta)}</td>
+          <td>${Number(co.cost_delta) >= 0 ? "+" : ""}$${fmtMoney(co.cost_delta)}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="color:var(--muted);">尚無追加變更單</td></tr>`;
+
+      document.getElementById("userList").innerHTML = (data.users || [])
+        .map(u => `<option value="${u.name}">${u.name}</option>`).join("");
+
+      renderCostsTable();
+      renderInvoicesTable();
+    }
+
+    function renderTimesheetsTable() {
+      if (!overviewCache) return;
+      const kw = (document.getElementById("tsSearch").value || "").trim().toLowerCase();
+      const isStaff = overviewCache.role === "staff";
+      const list = (overviewCache.timesheets || []).filter(t =>
+        !kw || t.user_name.toLowerCase().includes(kw) || (t.note || "").toLowerCase().includes(kw)
+      );
+      document.getElementById("tsBody").innerHTML = list.map(t => `
+        <tr>
+          <td>${t.work_date}</td>
+          <td>${t.user_name}</td>
+          <td>${t.hours}</td>
+          <td class="${overviewCache.can_view_rates ? "" : "hidden"}">${t.hourly_rate_snapshot ? "$" + fmtMoney(t.hourly_rate_snapshot) : "-"}</td>
+          <td class="${isStaff ? "hidden" : ""}">${t.line_cost ? "$" + fmtMoney(t.line_cost) : "-"}</td>
+          <td>${t.note}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderCostsTable() {
+      if (!overviewCache) return;
+      const kw = (document.getElementById("costSearch").value || "").trim().toLowerCase();
+      const list = (overviewCache.costs || []).filter(c =>
+        !kw || c.category.toLowerCase().includes(kw) || c.title.toLowerCase().includes(kw) || c.vendor_name.toLowerCase().includes(kw)
+      );
+      document.getElementById("costBody").innerHTML = list.map(c => `
+        <tr>
+          <td>${c.incurred_date}</td>
+          <td><span class="badge">${c.category}</span></td>
+          <td>${c.title}</td>
+          <td>${c.vendor_name} / ${c.receipt_no}</td>
+          <td>$${fmtMoney(c.amount)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderInvoicesTable() {
+      if (!overviewCache) return;
+      const filter = document.getElementById("invStatusFilter").value;
+      const isFinanceOrAdmin = overviewCache.role === "admin" || overviewCache.role === "finance";
+      const list = (overviewCache.invoices || []).filter(inv => {
+        if (filter === "unpaid") return inv.status !== "paid" && inv.status !== "cancelled" && Number(inv.unpaid_amount) > 0;
+        if (filter === "paid") return inv.status === "paid";
+        if (filter === "cancelled") return inv.status === "cancelled";
+        return true;
+      });
+
+      document.getElementById("invBody").innerHTML = list.map(inv => `
+        <tr>
+          <td>${inv.invoice_number}<br><small style="color:var(--muted);">發票：${inv.gui_number}</small></td>
+          <td>${inv.milestone_label}</td>
+          <td>
+            ${inv.due_date}
+            ${inv.is_overdue ? `<br><span class="badge void">已逾期催款</span>` : ""}
+          </td>
+          <td>$${fmtMoney(inv.amount)}<br><small style="color:var(--muted);">含稅 $${fmtMoney(inv.total_with_tax)}</small></td>
+          <td>$${fmtMoney(inv.paid_amount)} / $${fmtMoney(inv.unpaid_amount)}</td>
+          <td>
+            <span class="badge ${inv.status === "paid" ? "paid" : ""} ${inv.status === "cancelled" ? "void" : ""}">
+              ${inv.status}
+            </span>
+            ${inv.void_reason ? `<br><small style="color:var(--danger);">${inv.void_reason}</small>` : ""}
+          </td>
+          <td class="no-print">
+            ${isFinanceOrAdmin && inv.status !== "cancelled" && Number(inv.unpaid_amount) > 0
+              ? `<button type="button" class="btn-sm" onclick="openPaymentModal(${inv.id}, '${inv.unpaid_amount}')">入帳</button>`
+              : ""}
+            ${isFinanceOrAdmin && inv.status === "issued" && Number(inv.paid_amount) === 0
+              ? `<button type="button" class="btn-danger btn-sm" onclick="openVoidModal(${inv.id})">作廢</button>`
+              : ""}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function openPaymentModal(invoiceId, unpaidDefault) {
+      openModal(
+        "收款核銷入帳",
+        `
+          <label style="font-size:13px;">本次含稅入帳金額</label>
+          <input type="number" name="amount" step="0.01" min="0.01" value="${unpaidDefault}" required />
+          <label style="font-size:13px;">收款日期</label>
+          <input type="date" name="paid_date" value="${todayStr}" required />
+          <input type="text" name="payment_method" value="匯款" placeholder="付款方式（匯款／支票）" />
+        `,
+        async (fd) => {
+          const res = await apiFetch(`/api/invoices/${invoiceId}/payments`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              paid_date: fd.get("paid_date"),
+              amount: fd.get("amount"),
+              payment_method: fd.get("payment_method"),
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(formatErrorDetail(data.detail), "error");
+            return;
+          }
+          showToast("已完成收款入帳", "success");
+          await loadPortfolio();
+          await loadOverview(currentProjectId);
+          await loadAuditLogs();
+        }
+      );
+    }
+
+    function openVoidModal(invoiceId) {
+      openModal(
+        "作廢請款單",
+        `
+          <input type="text" name="reason" placeholder="請輸入作廢原因（例如：金額誤植重開）" required />
+        `,
+        async (fd) => {
+          const res = await apiFetch(`/api/invoices/${invoiceId}/void`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ reason: fd.get("reason") }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(formatErrorDetail(data.detail), "error");
+            return;
+          }
+          showToast("請款單已作廢", "success");
+          await loadPortfolio();
+          await loadOverview(currentProjectId);
+          await loadAuditLogs();
+        }
+      );
+    }
+
+    document.getElementById("quoteForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const res = await apiFetch("/api/quotations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          quote_number: document.getElementById("quoteNo").value,
+          client_name: document.getElementById("quoteClient").value,
+          contact_name: document.getElementById("quoteContact").value || null,
+          client_tax_id: document.getElementById("quoteTaxId").value || null,
+          status: document.getElementById("quoteInitStatus").value,
+          title: document.getElementById("quoteTitle").value,
+          subtotal: document.getElementById("quoteSubtotal").value,
+          estimated_cost: document.getElementById("quoteEstCost").value || "0",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(formatErrorDetail(data.detail), "error");
+        return;
+      }
+      showToast("已新增案源／報價單", "success");
+      e.target.reset();
+      document.getElementById("quoteEstCost").value = "0";
+      await loadQuotations();
+      await loadAuditLogs();
+    };
+
+    document.getElementById("coForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!currentProjectId) return;
+      const res = await apiFetch(`/api/projects/${currentProjectId}/change-orders`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          co_number: document.getElementById("coNo").value,
+          title: document.getElementById("coTitle").value,
+          amount_delta: document.getElementById("coAmount").value,
+          cost_delta: document.getElementById("coCost").value || "0",
+          approved_date: document.getElementById("coDate").value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(formatErrorDetail(data.detail), "error");
+        return;
+      }
+      showToast("已新增專案追加變更單", "success");
+      e.target.reset();
+      document.getElementById("coCost").value = "0";
+      document.getElementById("coDate").value = todayStr;
+      await loadPortfolio();
+      await loadOverview(currentProjectId);
+      await loadAuditLogs();
+    };
+
+    document.getElementById("tsForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!currentProjectId) return;
+      const rateVal = document.getElementById("tsRate").value;
+      const res = await apiFetch(`/api/projects/${currentProjectId}/timesheets`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_name: document.getElementById("tsUserName").value.trim() || null,
+          hourly_rate: rateVal !== "" ? Number(rateVal) : null,
+          work_date: document.getElementById("tsDate").value,
+          hours: document.getElementById("tsHours").value,
+          note: document.getElementById("tsNote").value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(formatErrorDetail(data.detail), "error");
+        return;
+      }
+      showToast("工時已登記", "success");
+      e.target.reset();
+      document.getElementById("tsDate").value = todayStr;
+      await loadPortfolio();
+      await loadOverview(currentProjectId);
+      await loadAuditLogs();
+    };
+
+    document.getElementById("costForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!currentProjectId) return;
+      const res = await apiFetch(`/api/projects/${currentProjectId}/costs`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          category: document.getElementById("costCategory").value.trim(),
+          title: document.getElementById("costTitle").value,
+          vendor_name: document.getElementById("costVendor").value || null,
+          receipt_no: document.getElementById("costReceipt").value || null,
+          amount: document.getElementById("costAmount").value,
+          incurred_date: document.getElementById("costDate").value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(formatErrorDetail(data.detail), "error");
+        return;
+      }
+      showToast("已新增直接成本", "success");
+      e.target.reset();
+      document.getElementById("costDate").value = todayStr;
+      await loadPortfolio();
+      await loadOverview(currentProjectId);
+      await loadAuditLogs();
+    };
+
+    document.getElementById("invForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!currentProjectId) return;
+      const res = await apiFetch(`/api/projects/${currentProjectId}/invoices`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          invoice_number: document.getElementById("invNo").value,
+          gui_number: document.getElementById("invGui").value || null,
+          milestone_label: document.getElementById("invLabel").value,
+          amount: document.getElementById("invAmount").value,
+          include_tax: document.getElementById("invTax").checked,
+          issue_date: document.getElementById("invIssue").value,
+          due_date: document.getElementById("invDue").value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(formatErrorDetail(data.detail), "error");
+        return;
+      }
+      showToast("請款單已開立", "success");
+      e.target.reset();
+      document.getElementById("invTax").checked = true;
+      document.getElementById("invIssue").value = todayStr;
+      document.getElementById("invDue").value = todayStr;
+      await loadPortfolio();
+      await loadOverview(currentProjectId);
+      await loadAuditLogs();
+    };
+
+    if (authToken) {
+      initWorkspace();
+    }
+  </script>
+</body>
+</html>
