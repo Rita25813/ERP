@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>服務型企業專案 ERP 系統</title>
+  <title>服務型企業專案 ERP 系統（靜態展示版）</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -139,7 +139,7 @@
 <body>
   <div id="loginView" class="login-box">
     <h1 style="margin:0 0 8px; font-size:20px;">服務型企業專案 ERP</h1>
-    <p style="margin:0 0 16px; color:var(--muted); font-size:13px;">請登入帳號以依權限載入功能模組</p>
+    <p style="margin:0 0 16px; color:var(--muted); font-size:13px;">請登入帳號以依權限載入功能模組（靜態展示模式）</p>
     <form id="loginForm" style="display:flex; flex-direction:column; gap:10px;">
       <input type="email" id="loginEmail" placeholder="帳號 Email" value="admin@example.com" required />
       <input type="password" id="loginPassword" placeholder="密碼" value="1234" required />
@@ -296,29 +296,158 @@
     const fmtMoney = (v) => Number(v || 0).toLocaleString("zh-Hant-TW", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const fmtPct = (v) => (v === null || v === undefined ? "N/A" : `${(Number(v) * 100).toFixed(1)}%`);
 
+    const DEMO_USERS = {
+      "admin@example.com": { id: 1, name: "王系統管理", role: "admin" },
+      "finance@example.com": { id: 2, name: "林財務會計", role: "finance" },
+      "pm@example.com": { id: 3, name: "陳專案經理", role: "pm" },
+      "sales@example.com": { id: 4, name: "張業務顧問", role: "sales" },
+      "dev@example.com": { id: 5, name: "周工程師", role: "staff" },
+      "auditor@example.com": { id: 6, name: "許稽核師", role: "auditor" },
+    };
+
+    const DEMO_STATE_KEY = "erp_static_demo_state_v1";
+
+    function createInitialDemoState() {
+      return {
+        quotations: [
+          {
+            id: 1,
+            quote_number: "Q-2026-001",
+            client_name: "星辰智慧製造股份有限公司",
+            client_tax_id: "53891024",
+            title: "服務型專案工時與成本管理模組建置",
+            subtotal: 800000,
+            total_amount: 840000,
+            estimated_cost: 480000,
+            has_project: true,
+            project_code: "PRJ-2026-01",
+          },
+          {
+            id: 2,
+            quote_number: "Q-2026-002",
+            client_name: "北區醫療照護集團",
+            client_tax_id: "24918372",
+            title: "跨院區排班與資源調度儀表板",
+            subtotal: 520000,
+            total_amount: 546000,
+            estimated_cost: 300000,
+            has_project: false,
+            project_code: null,
+          },
+        ],
+        projects: [
+          {
+            id: 101,
+            project_code: "PRJ-2026-01",
+            name: "服務型專案 ERP 導入",
+            client_name: "星辰智慧製造股份有限公司",
+            client_tax_id: "53891024",
+            status: "進行中",
+            contract_amount: 800000,
+            budget_cost: 480000,
+            timesheets: [
+              { id: 1, work_date: todayStr, user_name: "周工程師", hours: 8, hourly_rate_snapshot: 1200, line_cost: 9600, note: "前端儀表板與角色權限畫面切版" },
+              { id: 2, work_date: todayStr, user_name: "陳專案經理", hours: 4, hourly_rate_snapshot: 1600, line_cost: 6400, note: "需求盤點與里程碑驗收對齊" },
+            ],
+            costs: [
+              { id: 1, incurred_date: todayStr, category: "雲端/軟體", title: "測試環境主機與網域設定", vendor_name: "Cloudflare", receipt_no: "INV-88210011", amount: 12000 },
+              { id: 2, incurred_date: todayStr, category: "外包", title: "圖表元件視覺優化支援", vendor_name: "曜明設計工作室", receipt_no: "INV-88210045", amount: 35000 },
+            ],
+            invoices: [
+              { id: 1, invoice_number: "INV-2026-01", gui_number: "AB-12345678", milestone_label: "簽約訂金 30%", amount: 240000, total_with_tax: 252000, paid_amount: 252000, status: "paid", void_reason: "" },
+              { id: 2, invoice_number: "INV-2026-02", gui_number: "AB-12345679", milestone_label: "系統上線驗收 50%", amount: 400000, total_with_tax: 420000, paid_amount: 100000, status: "issued", void_reason: "" },
+            ],
+          },
+        ],
+        auditLogs: [
+          { created_at: `${todayStr} 09:30`, user_name: "王系統管理", user_role: "admin", action: "建立專案", target: "PRJ-2026-01", detail: "由報價單 Q-2026-001 轉立專案" },
+          { created_at: `${todayStr} 10:15`, user_name: "林財務會計", user_role: "finance", action: "收款核銷", target: "INV-2026-01", detail: "入帳含稅 $252,000.00（匯款）" },
+        ],
+      };
+    }
+
+    function loadDemoState() {
+      try {
+        const raw = localStorage.getItem(DEMO_STATE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      const init = createInitialDemoState();
+      saveDemoState(init);
+      return init;
+    }
+
+    function saveDemoState(state) {
+      try {
+        localStorage.setItem(DEMO_STATE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    let demoState = loadDemoState();
     let authToken = localStorage.getItem("erp_token") || "";
     let currentUser = null;
     let currentProjectId = null;
     let projectsCache = [];
 
-    function formatErrorDetail(detail) {
-      if (!detail) return "操作失敗";
-      if (typeof detail === "string") return detail;
-      if (Array.isArray(detail)) {
-        return detail.map(err => `${(err.loc || []).join(".")}: ${err.msg}`).join("\n");
-      }
-      return JSON.stringify(detail);
+    function appendAudit(action, target, detail) {
+      const u = currentUser || { name: "訪客", role: "admin" };
+      demoState.auditLogs.unshift({
+        created_at: `${todayStr} ${new Date().toTimeString().slice(0, 5)}`,
+        user_name: u.name,
+        user_role: u.role,
+        action,
+        target,
+        detail,
+      });
+      saveDemoState(demoState);
     }
 
-    async function apiFetch(url, options = {}) {
-      const headers = { ...(options.headers || {}) };
-      if (authToken) headers["Authorization"] = `Bearer ${authToken}`;
-      const res = await fetch(url, { ...options, headers });
-      if (res.status === 401) {
-        logout();
-        throw new Error("登入已過期");
-      }
-      return res;
+    function computeProjectOverview(project, role) {
+      const tsHours = (project.timesheets || []).reduce((s, t) => s + Number(t.hours || 0), 0);
+      const tsCost = (project.timesheets || []).reduce((s, t) => s + Number(t.line_cost || 0), 0);
+      const directCost = (project.costs || []).reduce((s, c) => s + Number(c.amount || 0), 0);
+      const totalCost = tsCost + directCost;
+
+      const activeInvoices = (project.invoices || []).filter(i => i.status !== "cancelled");
+      const invoicedAmount = activeInvoices.reduce((s, i) => s + Number(i.amount || 0), 0);
+      const collectedTaxIncluded = activeInvoices.reduce((s, i) => s + Number(i.paid_amount || 0), 0);
+      const collectedAmount = Number((collectedTaxIncluded / 1.05).toFixed(2));
+
+      const contractAmount = Number(project.contract_amount || 0);
+      const budgetCost = Number(project.budget_cost || 0);
+
+      const contractGp = contractAmount - totalCost;
+      const invoicedGp = invoicedAmount - totalCost;
+      const collectedGp = collectedAmount - totalCost;
+
+      return {
+        role,
+        can_view_rates: role === "admin" || role === "finance",
+        project,
+        users: Object.values(DEMO_USERS).map(u => ({ name: u.name })),
+        timesheets: project.timesheets || [],
+        costs: project.costs || [],
+        invoices: (project.invoices || []).map(inv => ({
+          ...inv,
+          unpaid_amount: Math.max(0, Number(inv.total_with_tax || 0) - Number(inv.paid_amount || 0)),
+        })),
+        profitability: {
+          contract_amount: contractAmount,
+          total_cost: totalCost,
+          total_hours: tsHours,
+          contract_gross_profit: contractGp,
+          contract_gross_margin: contractAmount > 0 ? contractGp / contractAmount : null,
+          invoiced_amount: invoicedAmount,
+          invoiced_gross_profit: invoicedGp,
+          invoiced_gross_margin: invoicedAmount > 0 ? invoicedGp / invoicedAmount : null,
+          collected_amount: collectedAmount,
+          collected_gross_profit: collectedGp,
+          collected_gross_margin: collectedAmount > 0 ? collectedGp / collectedAmount : null,
+          budget_cost: budgetCost,
+          budget_utilization: budgetCost > 0 ? totalCost / budgetCost : null,
+          budget_remaining: budgetCost - totalCost,
+          is_over_budget: budgetCost > 0 && totalCost > budgetCost,
+        },
+      };
     }
 
     function quickFill(email) {
@@ -330,35 +459,27 @@
       authToken = "";
       currentUser = null;
       localStorage.removeItem("erp_token");
+      localStorage.removeItem("erp_demo_email");
       document.getElementById("appView").classList.add("hidden");
       document.getElementById("loginView").classList.remove("hidden");
     }
 
     document.getElementById("loginForm").onsubmit = async (e) => {
       e.preventDefault();
-      const res = await fetch("/api/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: document.getElementById("loginEmail").value,
-          password: document.getElementById("loginPassword").value,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        alert(formatErrorDetail(data.detail));
-        return;
-      }
-      authToken = data.token;
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+      const matched = DEMO_USERS[email] || { id: 99, name: email.split("@")[0] || "展示帳號", role: "admin" };
+      if (!password) return;
+      authToken = "demo-token-" + btoa(unescape(encodeURIComponent(email)));
       localStorage.setItem("erp_token", authToken);
-      currentUser = data.user;
+      localStorage.setItem("erp_demo_email", email);
+      currentUser = matched;
       await initWorkspace();
     };
 
     async function initWorkspace() {
-      const res = await apiFetch("/api/me");
-      if (!res.ok) return;
-      currentUser = await res.json();
+      const savedEmail = localStorage.getItem("erp_demo_email") || "admin@example.com";
+      currentUser = DEMO_USERS[savedEmail] || { id: 99, name: savedEmail.split("@")[0] || "展示帳號", role: "admin" };
 
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("appView").classList.remove("hidden");
@@ -391,14 +512,24 @@
     }
 
     function exportCsv() {
-      if (!currentProjectId || !authToken) return;
-      window.location.href = `/api/projects/${currentProjectId}/report.csv?token=${encodeURIComponent(authToken)}`;
+      const proj = demoState.projects.find(p => p.id === currentProjectId);
+      if (!proj) return;
+      const rows = [
+        ["專案編號", "專案名稱", "客戶", "合約未稅", "預算成本"],
+        [proj.project_code, proj.name, proj.client_name, proj.contract_amount, proj.budget_cost],
+      ];
+      const csvContent = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${proj.project_code}_report.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     async function loadAuditLogs() {
-      const res = await apiFetch("/api/audit-logs");
-      if (!res.ok) return;
-      const logs = await res.json();
+      const logs = demoState.auditLogs || [];
       document.getElementById("auditBody").innerHTML = logs.map(l => `
         <tr>
           <td>${l.created_at}</td>
@@ -412,9 +543,7 @@
     }
 
     async function loadQuotations() {
-      const res = await apiFetch("/api/quotations");
-      if (!res.ok) return;
-      const quotes = await res.json();
+      const quotes = demoState.quotations || [];
       const isAuditor = currentUser && currentUser.role === "auditor";
       document.getElementById("quoteBody").innerHTML = quotes.map(q => `
         <tr>
@@ -428,7 +557,7 @@
               ? `<span class="badge paid">已轉 ${q.project_code}</span>`
               : isAuditor
                 ? `<span class="badge">待轉案</span>`
-                : `<button type="button" onclick="convertQuote(${q.id}, '${q.title.replace(/'/g, "\\'")}')">轉專案</button>`}
+                : `<button type="button" onclick="convertQuote(${q.id}, '${String(q.title).replace(/'/g, "\\'")}')">轉專案</button>`}
           </td>
         </tr>
       `).join("");
@@ -440,17 +569,29 @@
       const prjName = prompt("請輸入專案名稱：", defaultTitle);
       if (!prjName) return;
 
-      const res = await apiFetch("/api/quotations/convert-to-project", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ quotation_id: quoteId, project_code: prjCode, project_name: prjName }),
+      const q = demoState.quotations.find(item => item.id === quoteId);
+      if (!q) return;
+
+      const newId = Date.now();
+      demoState.projects.push({
+        id: newId,
+        project_code: prjCode,
+        name: prjName,
+        client_name: q.client_name,
+        client_tax_id: q.client_tax_id || "-",
+        status: "進行中",
+        contract_amount: Number(q.subtotal || 0),
+        budget_cost: Number(q.estimated_cost || 0),
+        timesheets: [],
+        costs: [],
+        invoices: [],
       });
-      const data = await res.json();
-      if (!res.ok) {
-        alert(formatErrorDetail(data.detail));
-        return;
-      }
-      currentProjectId = data.id;
+      q.has_project = true;
+      q.project_code = prjCode;
+      saveDemoState(demoState);
+      appendAudit("報價轉專案", prjCode, `由報價單 ${q.quote_number} 建立專案「${prjName}」`);
+
+      currentProjectId = newId;
       await loadQuotations();
       await loadProjects();
       await loadAuditLogs();
@@ -468,9 +609,7 @@
     }
 
     async function loadProjects() {
-      const res = await apiFetch("/api/projects");
-      if (!res.ok) return;
-      projectsCache = await res.json();
+      projectsCache = demoState.projects || [];
       const dl = document.getElementById("projectList");
       dl.innerHTML = projectsCache.map(p => `<option value="${p.project_code} - ${p.name}"></option>`).join("");
 
@@ -492,9 +631,9 @@
     }
 
     async function loadOverview(projectId) {
-      const res = await apiFetch(`/api/projects/${projectId}/overview`);
-      if (!res.ok) return;
-      const data = await res.json();
+      const project = demoState.projects.find(p => p.id === projectId);
+      if (!project) return;
+      const data = computeProjectOverview(project, currentUser ? currentUser.role : "admin");
       const p = data.project;
 
       if (data.role === "sales") {
@@ -564,7 +703,7 @@
           <td>${c.incurred_date}</td>
           <td><span class="badge">${c.category}</span></td>
           <td>${c.title}</td>
-          <td>${c.vendor_name} / ${c.receipt_no}</td>
+          <td>${c.vendor_name || "-"} / ${c.receipt_no || "-"}</td>
           <td>$${fmtMoney(c.amount)}</td>
         </tr>
       `).join("");
@@ -572,8 +711,8 @@
       const isFinanceOrAdmin = data.role === "admin" || data.role === "finance";
       document.getElementById("invBody").innerHTML = data.invoices.map(inv => `
         <tr>
-          <td>${inv.invoice_number}<br><small style="color:var(--muted);">發票：${inv.gui_number}</small></td>
-          <td>${inv.milestone_label}</td>
+          <td>${inv.invoice_number}<br><small style="color:var(--muted);">發票：${inv.gui_number || "-"}</small></td>
+          <td>${inv.milestone_label || "-"}</td>
           <td>$${fmtMoney(inv.amount)}<br><small style="color:var(--muted);">含稅 $${fmtMoney(inv.total_with_tax)}</small></td>
           <td>$${fmtMoney(inv.paid_amount)} / $${fmtMoney(inv.unpaid_amount)}</td>
           <td>
@@ -597,16 +736,18 @@
     async function recordPayment(invoiceId, unpaidDefault) {
       const inputAmt = prompt("請輸入本次含稅收款金額：", unpaidDefault);
       if (!inputAmt) return;
-      const res = await apiFetch(`/api/invoices/${invoiceId}/payments`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ paid_date: todayStr, amount: inputAmt, payment_method: "匯款" }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        alert(formatErrorDetail(data.detail));
-        return;
-      }
+      const amt = Number(inputAmt);
+      if (!(amt > 0)) return alert("請輸入大於 0 的金額");
+
+      const proj = demoState.projects.find(p => p.id === currentProjectId);
+      const inv = proj && proj.invoices.find(i => i.id === invoiceId);
+      if (!inv) return;
+
+      inv.paid_amount = Math.min(Number(inv.total_with_tax), Number(inv.paid_amount || 0) + amt);
+      if (inv.paid_amount >= Number(inv.total_with_tax)) inv.status = "paid";
+      saveDemoState(demoState);
+      appendAudit("收款核銷", inv.invoice_number, `入帳含稅 $${fmtMoney(amt)}`);
+
       await loadOverview(currentProjectId);
       await loadAuditLogs();
     }
@@ -614,39 +755,40 @@
     async function voidInvoice(invoiceId) {
       const reason = prompt("請輸入作廢原因（例如：開立金額誤植重開）：");
       if (!reason) return;
-      const res = await apiFetch(`/api/invoices/${invoiceId}/void`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reason }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        alert(formatErrorDetail(data.detail));
-        return;
-      }
+      const proj = demoState.projects.find(p => p.id === currentProjectId);
+      const inv = proj && proj.invoices.find(i => i.id === invoiceId);
+      if (!inv) return;
+
+      inv.status = "cancelled";
+      inv.void_reason = reason;
+      saveDemoState(demoState);
+      appendAudit("作廢請款", inv.invoice_number, `原因：${reason}`);
+
       await loadOverview(currentProjectId);
       await loadAuditLogs();
     }
 
     document.getElementById("quoteForm").onsubmit = async (e) => {
       e.preventDefault();
-      const res = await apiFetch("/api/quotations", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          quote_number: document.getElementById("quoteNo").value,
-          client_name: document.getElementById("quoteClient").value,
-          client_tax_id: document.getElementById("quoteTaxId").value || null,
-          title: document.getElementById("quoteTitle").value,
-          subtotal: document.getElementById("quoteSubtotal").value,
-          estimated_cost: document.getElementById("quoteEstCost").value || "0",
-        }),
+      const subtotal = Number(document.getElementById("quoteSubtotal").value || 0);
+      const estCost = Number(document.getElementById("quoteEstCost").value || 0);
+      const quoteNo = document.getElementById("quoteNo").value.trim();
+
+      demoState.quotations.unshift({
+        id: Date.now(),
+        quote_number: quoteNo,
+        client_name: document.getElementById("quoteClient").value.trim(),
+        client_tax_id: document.getElementById("quoteTaxId").value.trim() || "-",
+        title: document.getElementById("quoteTitle").value.trim(),
+        subtotal,
+        total_amount: Number((subtotal * 1.05).toFixed(2)),
+        estimated_cost: estCost,
+        has_project: false,
+        project_code: null,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        alert(formatErrorDetail(data.detail));
-        return;
-      }
+      saveDemoState(demoState);
+      appendAudit("建立報價單", quoteNo, `未稅金額 $${fmtMoney(subtotal)}`);
+
       e.target.reset();
       document.getElementById("quoteEstCost").value = "0";
       await loadQuotations();
@@ -655,24 +797,27 @@
 
     document.getElementById("tsForm").onsubmit = async (e) => {
       e.preventDefault();
-      if (!currentProjectId) return;
+      const proj = demoState.projects.find(p => p.id === currentProjectId);
+      if (!proj) return;
+
+      const userName = document.getElementById("tsUserName").value.trim() || (currentUser ? currentUser.name : "成員");
       const rateVal = document.getElementById("tsRate").value;
-      const res = await apiFetch(`/api/projects/${currentProjectId}/timesheets`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          user_name: document.getElementById("tsUserName").value.trim() || null,
-          hourly_rate: rateVal !== "" ? Number(rateVal) : null,
-          work_date: document.getElementById("tsDate").value,
-          hours: document.getElementById("tsHours").value,
-          note: document.getElementById("tsNote").value,
-        }),
+      const rate = rateVal !== "" ? Number(rateVal) : 1000;
+      const hours = Number(document.getElementById("tsHours").value || 0);
+      const note = document.getElementById("tsNote").value.trim();
+
+      proj.timesheets.unshift({
+        id: Date.now(),
+        work_date: document.getElementById("tsDate").value,
+        user_name: userName,
+        hours,
+        hourly_rate_snapshot: rate,
+        line_cost: hours * rate,
+        note,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        alert(formatErrorDetail(data.detail));
-        return;
-      }
+      saveDemoState(demoState);
+      appendAudit("新增工時", proj.project_code, `${userName} 登記 ${hours} 小時`);
+
       e.target.reset();
       document.getElementById("tsDate").value = todayStr;
       await loadOverview(currentProjectId);
@@ -681,24 +826,25 @@
 
     document.getElementById("costForm").onsubmit = async (e) => {
       e.preventDefault();
-      if (!currentProjectId) return;
-      const res = await apiFetch(`/api/projects/${currentProjectId}/costs`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          category: document.getElementById("costCategory").value.trim(),
-          title: document.getElementById("costTitle").value,
-          vendor_name: document.getElementById("costVendor").value || null,
-          receipt_no: document.getElementById("costReceipt").value || null,
-          amount: document.getElementById("costAmount").value,
-          incurred_date: document.getElementById("costDate").value,
-        }),
+      const proj = demoState.projects.find(p => p.id === currentProjectId);
+      if (!proj) return;
+
+      const category = document.getElementById("costCategory").value.trim();
+      const title = document.getElementById("costTitle").value.trim();
+      const amount = Number(document.getElementById("costAmount").value || 0);
+
+      proj.costs.unshift({
+        id: Date.now(),
+        incurred_date: document.getElementById("costDate").value,
+        category,
+        title,
+        vendor_name: document.getElementById("costVendor").value.trim() || "-",
+        receipt_no: document.getElementById("costReceipt").value.trim() || "-",
+        amount,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        alert(formatErrorDetail(data.detail));
-        return;
-      }
+      saveDemoState(demoState);
+      appendAudit("新增成本", proj.project_code, `${category} - ${title}（$${fmtMoney(amount)}）`);
+
       e.target.reset();
       document.getElementById("costDate").value = todayStr;
       await loadOverview(currentProjectId);
@@ -707,25 +853,28 @@
 
     document.getElementById("invForm").onsubmit = async (e) => {
       e.preventDefault();
-      if (!currentProjectId) return;
-      const res = await apiFetch(`/api/projects/${currentProjectId}/invoices`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          invoice_number: document.getElementById("invNo").value,
-          gui_number: document.getElementById("invGui").value || null,
-          milestone_label: document.getElementById("invLabel").value,
-          amount: document.getElementById("invAmount").value,
-          include_tax: document.getElementById("invTax").checked,
-          issue_date: document.getElementById("invIssue").value,
-          due_date: document.getElementById("invDue").value,
-        }),
+      const proj = demoState.projects.find(p => p.id === currentProjectId);
+      if (!proj) return;
+
+      const invNo = document.getElementById("invNo").value.trim();
+      const amount = Number(document.getElementById("invAmount").value || 0);
+      const includeTax = document.getElementById("invTax").checked;
+      const totalWithTax = includeTax ? Number((amount * 1.05).toFixed(2)) : amount;
+
+      proj.invoices.unshift({
+        id: Date.now(),
+        invoice_number: invNo,
+        gui_number: document.getElementById("invGui").value.trim() || "-",
+        milestone_label: document.getElementById("invLabel").value.trim() || "-",
+        amount,
+        total_with_tax: totalWithTax,
+        paid_amount: 0,
+        status: "issued",
+        void_reason: "",
       });
-      const data = await res.json();
-      if (!res.ok) {
-        alert(formatErrorDetail(data.detail));
-        return;
-      }
+      saveDemoState(demoState);
+      appendAudit("開立請款", invNo, `未稅 $${fmtMoney(amount)}／含稅 $${fmtMoney(totalWithTax)}`);
+
       e.target.reset();
       document.getElementById("invTax").checked = true;
       document.getElementById("invIssue").value = todayStr;
